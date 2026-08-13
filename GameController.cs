@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class GameController : MonoBehaviour
@@ -210,16 +208,18 @@ public class GameController : MonoBehaviour
     {
         if (instance.player == null) return;
 
-        runLogicTimer += Time.deltaTime;
+        // We're in fixed update so work with fixed time, not frame delta time
+        runLogicTimer += Time.fixedDeltaTime;
 
         if (runLogicTimer >= runLogicTimerCD) 
         {
             RunOnceASecondLogicForAllBullets();
-            runLogicTimer = 0f;
+            // Reduce the timer by the cooldown to account for any overshoot
+            runLogicTimer -= runLogicTimerCD;
         }
             
-        SpawnEnemies();
-        RunBatchLogic((int)(runLogicTimer * 50)); // runLogicTimer is the batchID, for that set of enemies
+        SpawnEnemies(Time.fixedDeltaTime);
+        RunBatchLogic((int)(runLogicTimer * 50), Time.fixedDeltaTime); // runLogicTimer is the batchID, for that set of enemies
     }
 
     void RunOnceASecondLogicForAllBullets()
@@ -231,29 +231,30 @@ public class GameController : MonoBehaviour
         }
     }
 
-    void RunBatchLogic(int batchID)
+    void RunBatchLogic(int batchID, float deltaTime)
     {
         // Run logic for all enemies in batch
         foreach (Enemy enemy in enemyBatches[batchID])
         {
-            if (enemy) enemy.RunLogic();
+            if (enemy) enemy.RunLogic(deltaTime);
         }
 
         // TODO: Clean out previous batch?
     }
 
-    void SpawnEnemies()
+    // This could be called from fixedupdate or update, so allow deltaTime to be passed in
+    void SpawnEnemies(float deltaTime)
     {
-        enemySpawnTimer += Time.deltaTime;
+        enemySpawnTimer += deltaTime;
 
-        if (enemySpawnTimer > enemySpawnTimerCD && enemyHolder.childCount < maxEnemyCount)
+        if (enemySpawnTimer >= enemySpawnTimerCD && enemyHolder.childCount < maxEnemyCount)
         {
             for (int i = 0; i < 10; i++)
             {
                 SpawnEnemy();
             }
 
-            enemySpawnTimer = 0f;
+            enemySpawnTimer -= enemySpawnTimerCD;
         }
     }
 

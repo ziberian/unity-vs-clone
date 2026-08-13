@@ -1,6 +1,4 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class Bullet : MonoBehaviour
@@ -59,7 +57,7 @@ public class Bullet : MonoBehaviour
     public void RunLogic()
     {
         // Move
-        transform.position += Utils.V2toV3(movementDirection) * Time.deltaTime * movementSpeed;
+        transform.position += Utils.V2toV3(movementDirection) * Time.fixedDeltaTime * movementSpeed;
 
         // Calculate the angle
         float angle = Mathf.Atan2(movementDirection.y, movementDirection.x) * Mathf.Rad2Deg - 90f;
