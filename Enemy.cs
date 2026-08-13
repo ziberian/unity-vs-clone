@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -34,17 +33,17 @@ public class Enemy : MonoBehaviour
 
     }
 
-    public void RunLogic()
+    public void RunLogic(float deltaTime)
     {
         // Calculate direction
         currentMovementDirection = GameController.instance.player.position - transform.position;
         currentMovementDirection.Normalize();
 
         // Move towards the player //TODO: Maybe have this run every frame? (no, but can definetely be more)
-        transform.position += currentMovementDirection * Time.deltaTime * movementSpeed;
+        transform.position += currentMovementDirection * deltaTime * movementSpeed;
 
         // Push other nearby enemies away
-        PushNearbyEnemies();
+        PushNearbyEnemies(deltaTime);
 
         // Update spatial group
         int newSpatialGroup = GameController.instance.GetSpatialGroup(transform.position.x , transform.position.y); // GET spatial group
@@ -57,7 +56,7 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    void PushNearbyEnemies()
+    void PushNearbyEnemies(float deltaTime)
     {
         List<Enemy> currAreaEnemies = GameController.instance.enemySpatialGroups[spatialGroup].ToList(); // ONLY enemies in the same spatial group
 
@@ -73,7 +72,7 @@ public class Enemy : MonoBehaviour
                 // Push this enemy away
                 Vector3 direction = transform.position - enemy.transform.position;
                 direction.Normalize();
-                enemy.transform.position -= direction * Time.deltaTime * movementSpeed * 5;
+                enemy.transform.position -= direction * deltaTime * movementSpeed * 5;
             }
         }
     }
@@ -85,7 +84,9 @@ public class Enemy : MonoBehaviour
             // Push this enemy away
             Vector3 direction = transform.position - collision.transform.position;
             direction.Normalize();
-            collision.transform.position += direction * Time.deltaTime * movementSpeed;
+
+            // I'd go for fixed delta time here so you have more consistent pushing behaviour
+            collision.transform.position += direction * Time.fixedDeltaTime * movementSpeed;
         }
     }
 

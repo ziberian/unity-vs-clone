@@ -1,7 +1,4 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Xml.Serialization;
 using UnityEngine;
 
 public class CharacterController : MonoBehaviour
@@ -59,7 +56,7 @@ public class CharacterController : MonoBehaviour
         if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ) movementVector += Utils.V2toV3(new Vector2( 0, -1));
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) movementVector += Utils.V2toV3(new Vector2( 1,  0));
 
-        transform.position += movementVector.normalized * Time.deltaTime * movementSpeed;
+        transform.position += movementVector.normalized * Time.fixedDeltaTime * movementSpeed;
 
         // Calculate nearest enemy direction
         spatialGroup = GameController.instance.GetSpatialGroup(transform.position.x , transform.position.y); // GET spatial group
